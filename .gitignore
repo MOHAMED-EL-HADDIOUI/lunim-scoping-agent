@@ -6,4 +6,4 @@ dist
 *.log
 .vercel
 design-system
-.claude
+.claude/*
