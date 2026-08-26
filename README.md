@@ -1,6 +1,11 @@
 <div align="center">
+<img width="72" alt="Lunim Scope logo" src="https://github.com/user-attachments/assets/6c6f2de3-2e53-4996-89fd-404e42dd5fdf" /><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="16" fill="#171816"/>
+  <circle cx="30" cy="32" r="20" fill="none" stroke="#f4f2ec" stroke-width="3"/>
+  <circle cx="24" cy="32" r="13" fill="#f4f2ec"/>
+  <circle cx="45" cy="18" r="6" fill="#dafa55"/>
+</svg>
 
-<img src="https://raw.githubusercontent.com/MOHAMED-EL-HADDIOUI/lunim-scoping-agent/main/public/favicon.svg" width="72" alt="Lunim Scope logo" />
 
 # Lunim Scope
 
