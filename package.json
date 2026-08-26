@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "screenshots": "node scripts/capture-screenshots.mjs"
+    "screenshots": "npm run build && node scripts/capture-screenshots.mjs",
+    "verify:ux": "npm run build && node scripts/verify-ux.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",

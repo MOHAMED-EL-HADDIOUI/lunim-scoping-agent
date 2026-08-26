@@ -6,6 +6,7 @@ A one-day AI + UX case study prototype for Lunim Studio. Lunim Scope turns a rou
 - **Source:** https://github.com/MOHAMED-EL-HADDIOUI/lunim-scoping-agent
 - **Case study:** [`CASE_STUDY.md`](./CASE_STUDY.md)
 - **Process notes:** [`PROCESS_NOTES.md`](./PROCESS_NOTES.md)
+- **UI/UX audit:** [`UI_UX_AUDIT.md`](./UI_UX_AUDIT.md)
 
 ## The idea
 
@@ -13,7 +14,7 @@ Creative IP originators often have a compelling concept but not the structure ne
 
 - a concise project framing;
 - an audience and value hypothesis;
-- a readiness score with visible rationale;
+- a qualitative readiness profile with visible rationale;
 - explicit assumptions and risks;
 - a practical 30-day action plan.
 
@@ -45,9 +46,10 @@ Five reviewed screenshots are included in [`screenshots/`](./screenshots):
 4. Visible AI assumptions
 5. Responsive mobile experience
 
-On Windows with Chrome installed in its standard location, regenerate them with:
+On Windows with Chrome installed in its standard location, validate and regenerate them with:
 
 ```bash
+npm run verify:ux
 npm run screenshots
 ```
 
@@ -55,7 +57,7 @@ npm run screenshots
 
 - **Four prompts, not a chatbot:** lowers blank-page anxiety and makes progress visible.
 - **Assumptions are explicit:** users can distinguish evidence from AI inference.
-- **Readiness is directional:** the score explains what is strong and what still needs validation.
+- **Readiness is directional:** qualitative signals explain what is strong and what still needs validation without implying false precision.
 - **Immediate utility:** copy or download the generated brief for a stakeholder conversation.
 - **Human handoff:** the end state points toward a focused discovery session, not autonomous decision-making.
 

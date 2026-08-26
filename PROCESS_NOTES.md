@@ -22,7 +22,7 @@ AI helped reduce the MVP to four inputs and one useful output. Authentication, p
 
 **Decision:** replace a blank chatbot with guided disclosure and visible assumptions.
 
-Open chat asks users to know what to ask. The progressive form gives each step a clear purpose, examples, and an optional sample. The result separates user-provided facts from generated hypotheses, and labels the score as directional rather than authoritative.
+Open chat asks users to know what to ask. The progressive form gives each step a clear purpose, examples, and an optional sample. The result separates user-provided facts from generated hypotheses, and uses qualitative signals rather than an authoritative-looking numeric score.
 
 **Submission screenshot:** [`screenshots/04-visible-assumptions.png`](./screenshots/04-visible-assumptions.png) — generated hypotheses kept explicit and testable.
 
@@ -30,7 +30,7 @@ Open chat asks users to know what to ask. The progressive form gives each step a
 
 **Decision:** optimise for confidence, not novelty.
 
-The first concept exposed too much output at once. I iterated toward a strong hierarchy: verdict first, then framing, readiness rationale, risks, and a time-boxed plan. Copy and download actions make the result useful beyond the demo. Responsive layouts and reduced-motion support were included from the start.
+The first concept exposed too much output at once. I iterated toward a strong hierarchy: recommended focus first, then framing, qualitative signals, risks, and a time-boxed plan. Copy and download actions make the result useful beyond the demo. Responsive layouts and reduced-motion support were included from the start.
 
 **Submission screenshots:** [`screenshots/03-result-overview.png`](./screenshots/03-result-overview.png) and [`screenshots/05-mobile-guided-question.png`](./screenshots/05-mobile-guided-question.png) — result hierarchy and responsive refinement.
 
