@@ -3,8 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f3f0e8" />
-    <meta name="description" content="Turn an early-stage media idea into a clear, decision-ready project scope." />
+    <meta name="theme-color" content="#f4f2ec" />
+    <meta name="description" content="Turn an early-stage media idea into a clear, decision-ready project scope with guided AI support." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem('lunim-scope-theme')
+          const preferred = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+          document.documentElement.dataset.theme = saved || preferred
+        } catch {
+          document.documentElement.dataset.theme = 'light'
+        }
+      })()
+    </script>
     <title>Lunim Scope — From spark to structured brief</title>
   </head>
   <body>

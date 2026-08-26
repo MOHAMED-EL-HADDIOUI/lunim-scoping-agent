@@ -1,7 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import AssistantGuide from './AssistantGuide.jsx'
 
 const EMPTY_FORM = { idea: '', audience: '', evidence: '', constraint: '' }
 const DRAFT_KEY = 'lunim-scope-draft'
+const THEME_KEY = 'lunim-scope-theme'
+
+function loadTheme() {
+  try {
+    return localStorage.getItem(THEME_KEY) || document.documentElement.dataset.theme || 'light'
+  } catch {
+    return 'light'
+  }
+}
 
 function loadDraft() {
   try {
@@ -85,6 +95,8 @@ function Icon({ name, size = 18 }) {
     time: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
     close: <><path d="m6 6 12 12"/><path d="M18 6 6 18"/></>,
     info: <><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></>,
+    sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></>,
+    moon: <path d="M20.7 15.3A8 8 0 0 1 8.7 3.3 8.5 8.5 0 1 0 20.7 15.3Z"/>, 
   }
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }
@@ -198,6 +210,7 @@ export default function App() {
   const [result, setResult] = useState(null)
   const [errors, setErrors] = useState({})
   const [feedback, setFeedback] = useState(null)
+  const [theme, setTheme] = useState(loadTheme)
   const feedbackTimer = useRef(null)
   const resultHeading = useRef(null)
 
@@ -209,10 +222,23 @@ export default function App() {
 
   useEffect(() => () => clearTimeout(feedbackTimer.current), [])
 
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try {
+      localStorage.setItem(THEME_KEY, theme)
+    } catch {
+      // Theme still applies when storage is unavailable.
+    }
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0e100e' : '#f4f2ec')
+  }, [theme])
 
   useEffect(() => {
     if (view === 'result') resultHeading.current?.focus()
   }, [view])
+
+  function toggleTheme() {
+    setTheme(previous => previous === 'dark' ? 'light' : 'dark')
+  }
 
   function begin(withSample = false) {
     if (withSample && hasDraft && !window.confirm('Replace your current draft with the example project?')) return
@@ -338,15 +364,18 @@ export default function App() {
     <div className={`app view-${view}`}>
       <header className="site-header">
         <button className="logo-button" onClick={goHome} aria-label="Return to the Lunim Scope home page"><Logo /></button>
-        {view === 'home' && (
-          <nav className="header-nav" aria-label="Primary navigation">
-            <a href="#method">Method</a>
-            <button className="header-cta" onClick={() => begin(false)}>{hasDraft ? 'Continue scope' : 'Start scoping'} <Icon name="arrow" size={15} /></button>
-          </nav>
-        )}
-        {view === 'form' && <span className="header-status">Step {step + 1} of {STEPS.length} · {current.short}</span>}
-        {view === 'loading' && <button className="text-button" onClick={() => setView('form')}><Icon name="back" /> Back to answers</button>}
-        {view === 'result' && <button className="text-button" onClick={reset}><Icon name="reset" /> New scope</button>}
+        <div className="header-right">
+          {view === 'home' && (
+            <nav className="header-nav" aria-label="Primary navigation">
+              <a href="#method">Method</a>
+              <button className="header-cta" onClick={() => begin(false)}>{hasDraft ? 'Continue scope' : 'Start scoping'} <Icon name="arrow" size={15} /></button>
+            </nav>
+          )}
+          {view === 'form' && <span className="header-status">Step {step + 1} of {STEPS.length} · {current.short}</span>}
+          {view === 'loading' && <button className="text-button" onClick={() => setView('form')}><Icon name="back" /> Back to answers</button>}
+          {view === 'result' && <button className="text-button" onClick={reset}><Icon name="reset" /> New scope</button>}
+          <button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} aria-pressed={theme === 'dark'} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}><Icon name={theme === 'dark' ? 'sun' : 'moon'} size={17} /></button>
+        </div>
       </header>
 
       {view === 'home' && (
@@ -516,6 +545,8 @@ export default function App() {
           </section>
         </main>
       )}
+
+      <AssistantGuide Icon={Icon} step={current} answer={form[current.key]} onUseSuggestion={updateAnswer} view={view} />
 
       {feedback && <div className={`toast ${feedback.type}`} role={feedback.type === 'error' ? 'alert' : 'status'}><span>{feedback.type === 'success' ? <Icon name="check" /> : <Icon name="info" />}</span><p>{feedback.message}</p><button onClick={() => setFeedback(null)} aria-label="Dismiss notification"><Icon name="close" size={16} /></button></div>}
 
