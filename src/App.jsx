@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import AssistantGuide from './AssistantGuide.jsx'
+import ConfirmDialog from './ConfirmDialog.jsx'
+import { track } from './telemetry.js'
+import { EMPTY_FORM, SAMPLE, STEPS, briefText, buildScope, isStepValid, validationMessage, wordCount } from './engine.js'
 
-const EMPTY_FORM = { idea: '', audience: '', evidence: '', constraint: '' }
 const DRAFT_KEY = 'lunim-scope-draft'
 const THEME_KEY = 'lunim-scope-theme'
 
@@ -29,56 +31,6 @@ function saveDraft(form) {
     // The prototype still works when storage is unavailable.
   }
 }
-
-const SAMPLE = {
-  idea: 'A short-form documentary series following independent craftspeople who are keeping endangered local skills alive across the UK.',
-  audience: 'Curious 25–45 year olds who value culture, sustainability and beautifully told human stories; initially reached through YouTube and Instagram.',
-  evidence: 'Three craftspeople have agreed to be filmed. A test interview reached 18k organic views and generated strong comments asking for a series.',
-  constraint: 'We need to prove a repeatable format and audience demand before approaching sponsors or commissioning partners.',
-}
-
-const STEPS = [
-  {
-    key: 'idea',
-    short: 'Idea',
-    eyebrow: 'The spark',
-    title: 'What are you hoping to bring into the world?',
-    hint: 'Describe the idea in your own words. It does not need to sound polished.',
-    placeholder: 'e.g. A six-part documentary series that follows…',
-    prompt: 'Include the format, subject and the change you want to create.',
-    minWords: 5,
-  },
-  {
-    key: 'audience',
-    short: 'Audience',
-    eyebrow: 'The people',
-    title: 'Who should care—and why might they?',
-    hint: 'Think beyond demographics. What do they value, need, or want to feel?',
-    placeholder: 'e.g. First-time founders who feel overwhelmed by…',
-    prompt: 'Include where you expect to reach them, if you know.',
-    minWords: 4,
-  },
-  {
-    key: 'evidence',
-    short: 'Evidence',
-    eyebrow: 'The signal',
-    title: 'What tells you this idea has potential?',
-    hint: 'Share anything real: conversations, data, access, partners, an audience, or a prototype.',
-    placeholder: 'e.g. We interviewed 12 people and 9 said…',
-    prompt: '“No evidence yet” is valid—it gives your first experiment a purpose.',
-    minWords: 2,
-  },
-  {
-    key: 'constraint',
-    short: 'Constraint',
-    eyebrow: 'The tension',
-    title: 'What is the biggest thing standing in the way?',
-    hint: 'Choose the constraint that would most change your next decision.',
-    placeholder: 'e.g. We do not know which format will sustain attention…',
-    prompt: 'Consider time, money, access, audience, rights, team or confidence.',
-    minWords: 4,
-  },
-]
 
 
 function Icon({ name, size = 18 }) {
@@ -111,108 +63,38 @@ function Logo() {
   )
 }
 
-function wordCount(value) {
-  return value.trim().split(/\s+/).filter(Boolean).length
-}
-
-function isStepValid(step, value) {
-  return wordCount(value) >= step.minWords
-}
-
-function validationMessage(step, value) {
-  if (!value.trim()) return 'Add a response to continue.'
-  const remaining = step.minWords - wordCount(value)
-  return remaining > 0 ? `Add ${remaining} more ${remaining === 1 ? 'word' : 'words'} so the brief has enough context.` : ''
-}
-
-function buildScope(form) {
-  const evidenceLower = form.evidence.toLowerCase()
-  const early = /no evidence|not yet|just an idea|none/.test(evidenceLower)
-  const hasPositiveMetric = /\b(?:[1-9]\d*|0\.\d+)(?:[kKmM])?\b/.test(form.evidence)
-  const hasEvidenceSource = /view|interview|agreed|user|response|comment|signed|sale|waitlist|test|prototype|partner/.test(evidenceLower)
-  const strongEvidence = !early && hasPositiveMetric && hasEvidenceSource
-  const clarityLevel = wordCount(form.idea) >= 15 ? 'Strong' : wordCount(form.idea) >= 8 ? 'Developing' : 'Early'
-  const audienceLevel = wordCount(form.audience) >= 14 ? 'Strong' : wordCount(form.audience) >= 7 ? 'Developing' : 'Early'
-  const evidenceLevel = strongEvidence ? 'Strong' : early ? 'Early' : 'Developing'
-  const constraintLevel = wordCount(form.constraint) >= 12 ? 'Strong' : wordCount(form.constraint) >= 6 ? 'Developing' : 'Early'
-
-  const concept = firstSentence(form.idea)
-  const audience = firstSentence(form.audience)
-  const signal = firstSentence(form.evidence)
-  const constraint = firstSentence(form.constraint)
-  const stage = early ? 'Explore' : strongEvidence && clarityLevel === 'Strong' ? 'Shape' : 'Validate'
-  const verdict = early
-    ? 'Compelling territory. The fastest path forward is evidence, not expansion.'
-    : strongEvidence && clarityLevel === 'Strong'
-      ? 'A promising concept with enough signal to shape into a focused proposition.'
-      : 'A clear creative direction that now needs one focused proof point.'
-
-  return {
-    stage,
-    verdict,
-    concept,
-    audience,
-    proposition: `${concept} For ${lowerFirst(audience)}, the opportunity is to create a distinctive experience that turns interest into sustained attention—without overbuilding before the format is proven.`,
-    profile: [
-      { label: 'Idea clarity', level: clarityLevel, note: 'How specifically the concept can be explained and tested.' },
-      { label: 'Audience focus', level: audienceLevel, note: 'How clearly the intended people and their motivation are defined.' },
-      { label: 'Evidence strength', level: evidenceLevel, note: 'How much observable signal exists beyond enthusiasm.' },
-      { label: 'Constraint clarity', level: constraintLevel, note: 'How clearly the main blocker can guide the next decision.' },
-    ],
-    strengths: [
-      form.idea.length > 80 ? 'The core idea is specific enough to explain and test.' : 'The core idea has a clear creative centre.',
-      strongEvidence ? 'A sourced, positive metric reduces pure assumption.' : 'There is an initial signal worth testing more deliberately.',
-      'The primary constraint is named, which makes the next decision easier.',
-    ],
-    gaps: [
-      early ? 'Audience demand is still an assumption, not evidence.' : 'The signal needs a repeatable test, not a one-off result.',
-      'The smallest viable format and success threshold are not yet defined.',
-      'Commercial fit should follow audience learning rather than lead it.',
-    ],
-    assumptions: [
-      `That ${lowerFirst(audience)} will make time for this proposition.`,
-      'That the creative format can be produced repeatedly at a sustainable cost.',
-      `That solving “${trimQuote(constraint)}” unlocks the next meaningful commitment.`,
-    ],
-    plan: [
-      { window: 'Days 1–3', title: 'Define the smallest proof', text: 'Choose one audience, one format and one behavioural signal that would count as meaningful demand.' },
-      { window: 'Days 4–10', title: 'Build the test', text: 'Create one representative artefact—a teaser, scene, landing page or structured concept—and a short feedback script.' },
-      { window: 'Days 11–21', title: 'Put it in front of people', text: 'Test with 8–12 relevant people. Capture behaviour and exact language, not just positive opinions.' },
-      { window: 'Days 22–30', title: 'Make the next decision', text: 'Compare evidence with the success threshold. Refine, reposition or stop before seeking a larger commitment.' },
-    ],
-    signal,
+// Hash routes: #/ · #/step/1-4 · #/result. Deep-linking #/result rebuilds the
+// brief from the saved draft when all four answers are complete.
+function resolveRoute(hash, draft) {
+  if (hash === '#/result') {
+    if (STEPS.every(item => isStepValid(item, draft[item.key]))) {
+      return { view: 'result', step: 0, result: buildScope(draft) }
+    }
+    const firstIncomplete = STEPS.findIndex(item => !isStepValid(item, draft[item.key]))
+    return { view: 'form', step: Math.max(firstIncomplete, 0), result: null }
   }
-}
-
-function firstSentence(value) {
-  const clean = value.trim().replace(/\s+/g, ' ')
-  const match = clean.match(/^.*?[.!?](?:\s|$)/)
-  return (match ? match[0] : clean).replace(/[.!?]+$/, '') + '.'
-}
-
-function lowerFirst(value) {
-  return value ? value.charAt(0).toLowerCase() + value.slice(1) : value
-}
-
-function trimQuote(value) {
-  const clipped = value.replace(/[.!?]+$/, '')
-  return clipped.length > 100 ? clipped.slice(0, 97) + '…' : clipped
-}
-
-function briefText(result) {
-  return `LUNIM SCOPE — PROJECT BRIEF\n\nSTAGE: ${result.stage}\n${result.verdict}\n\nSIGNAL PROFILE\n${result.profile.map(x => `• ${x.label}: ${x.level} — ${x.note}`).join('\n')}\n\nTHE CONCEPT\n${result.concept}\n\nTHE AUDIENCE\n${result.audience}\n\nVALUE HYPOTHESIS\n${result.proposition}\n\nWHAT IS WORKING\n${result.strengths.map(x => `• ${x}`).join('\n')}\n\nWHAT NEEDS VALIDATION\n${result.gaps.map(x => `• ${x}`).join('\n')}\n\nKEY ASSUMPTIONS\n${result.assumptions.map(x => `• ${x}`).join('\n')}\n\n30-DAY PLAN\n${result.plan.map(x => `${x.window} — ${x.title}\n${x.text}`).join('\n\n')}\n\nGenerated as a starting point, not a verdict.`
+  if (hash.startsWith('#/step/')) {
+    const index = Number.parseInt(hash.slice('#/step/'.length), 10) - 1
+    if (Number.isInteger(index) && index >= 0 && index < STEPS.length) {
+      return { view: 'form', step: index, result: null }
+    }
+  }
+  return { view: 'home', step: 0, result: null }
 }
 
 export default function App() {
-  const [view, setView] = useState('home')
-  const [step, setStep] = useState(0)
+  const [boot] = useState(() => resolveRoute(window.location.hash, loadDraft()))
+  const [view, setView] = useState(boot.view)
+  const [step, setStep] = useState(boot.step)
   const [form, setForm] = useState(loadDraft)
-  const [result, setResult] = useState(null)
+  const [result, setResult] = useState(boot.result)
   const [errors, setErrors] = useState({})
   const [feedback, setFeedback] = useState(null)
   const [theme, setTheme] = useState(loadTheme)
+  const [confirmRequest, setConfirmRequest] = useState(null)
   const feedbackTimer = useRef(null)
   const resultHeading = useRef(null)
+  const latestForm = useRef(form)
 
   const current = STEPS[step]
   const currentWords = wordCount(form[current.key])
@@ -233,6 +115,33 @@ export default function App() {
   }, [theme])
 
   useEffect(() => {
+    latestForm.current = form
+  }, [form])
+
+  // Keep the URL in sync so every screen is deep-linkable and the browser
+  // back button walks the wizard instead of leaving the app.
+  useEffect(() => {
+    if (view === 'loading') return
+    const hash = view === 'result' ? '#/result' : view === 'form' ? `#/step/${step + 1}` : '#/'
+    const currentHash = window.location.hash
+    if (currentHash === hash) return
+    if (hash === '#/' && (currentHash === '' || currentHash === '#')) return
+    window.history.pushState({ view, step }, '', hash)
+  }, [view, step])
+
+  useEffect(() => {
+    function syncToRoute() {
+      const next = resolveRoute(window.location.hash, latestForm.current)
+      setView(next.view)
+      setStep(next.step)
+      setResult(next.result)
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('popstate', syncToRoute)
+    return () => window.removeEventListener('popstate', syncToRoute)
+  }, [])
+
+  useEffect(() => {
     if (view === 'result') resultHeading.current?.focus()
   }, [view])
 
@@ -240,13 +149,37 @@ export default function App() {
     setTheme(previous => previous === 'dark' ? 'light' : 'dark')
   }
 
-  function begin(withSample = false) {
-    if (withSample && hasDraft && !window.confirm('Replace your current draft with the example project?')) return
+  function focusMain(event) {
+    event.preventDefault()
+    const main = document.querySelector('main')
+    if (!main) return
+    main.setAttribute('tabindex', '-1')
+    main.focus()
+  }
+
+  function requestConfirm(message) {
+    return new Promise(resolve => {
+      setConfirmRequest({
+        message,
+        settle: accepted => {
+          setConfirmRequest(null)
+          resolve(accepted)
+        },
+      })
+    })
+  }
+
+  async function begin(withSample = false) {
+    if (withSample && hasDraft) {
+      const accepted = await requestConfirm('Replace your current draft with the example project? Your answers stay available unless you confirm.')
+      if (!accepted) return
+    }
     const nextForm = withSample ? SAMPLE : form
     if (withSample) {
       setForm(SAMPLE)
       saveDraft(SAMPLE)
     }
+    track('scope_started', { source: withSample ? 'example' : 'draft', resuming: Boolean(hasDraft) && !withSample })
     const firstIncomplete = STEPS.findIndex(item => !isStepValid(item, nextForm[item.key]))
     setStep(firstIncomplete === -1 ? 0 : firstIncomplete)
     setErrors({})
@@ -276,6 +209,7 @@ export default function App() {
       setResult(generated)
       setView('result')
       window.scrollTo(0, 0)
+      track('brief_generated', { stage: generated.stage })
     }))
   }
 
@@ -333,13 +267,14 @@ export default function App() {
   function showFeedback(type, message) {
     clearTimeout(feedbackTimer.current)
     setFeedback({ type, message })
-    feedbackTimer.current = setTimeout(() => setFeedback(null), 2600)
+    feedbackTimer.current = setTimeout(() => setFeedback(null), type === 'error' ? 6500 : 4000)
   }
 
   async function copyBrief() {
     try {
       await navigator.clipboard.writeText(briefText(result))
       showFeedback('success', 'Brief copied to your clipboard.')
+      track('brief_exported', { method: 'clipboard' })
     } catch {
       showFeedback('error', 'Copy failed. Download the brief instead.')
     }
@@ -355,6 +290,7 @@ export default function App() {
       anchor.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
       showFeedback('success', 'Download started.')
+      track('brief_exported', { method: 'download' })
     } catch {
       showFeedback('error', 'Download failed. Please try again.')
     }
@@ -362,6 +298,7 @@ export default function App() {
 
   return (
     <div className={`app view-${view}`}>
+      <a className="skip-link" href="#main" onClick={focusMain}>Skip to main content</a>
       <header className="site-header">
         <button className="logo-button" onClick={goHome} aria-label="Return to the Lunim Scope home page"><Logo /></button>
         <div className="header-right">
@@ -379,7 +316,7 @@ export default function App() {
       </header>
 
       {view === 'home' && (
-        <main>
+        <main id="main">
           <section className="hero">
             <div className="hero-copy">
               <div className="eyebrow"><span className="pulse-dot" /> A 3-minute clarity sprint</div>
@@ -434,7 +371,7 @@ export default function App() {
       )}
 
       {view === 'form' && (
-        <main className="form-shell">
+        <main id="main" className="form-shell">
           <div className="progress-track" role="progressbar" aria-label="Scoping progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow={step + 1} aria-valuetext={`Step ${step + 1} of 4: ${current.short}`}><span style={{ transform: `scaleX(${progress / 100})` }} /></div>
           <div className="form-layout">
             <aside className="step-panel" aria-label="Scoping steps">
@@ -479,7 +416,7 @@ export default function App() {
       )}
 
       {view === 'loading' && (
-        <main className="loading-shell" aria-busy="true">
+        <main id="main" className="loading-shell" aria-busy="true">
           <section className="loading-copy">
             <p className="section-kicker">Preparing your local brief</p>
             <h1>Turning four answers<br/>into one <em>useful direction.</em></h1>
@@ -494,7 +431,7 @@ export default function App() {
       )}
 
       {view === 'result' && result && (
-        <main className="result-shell">
+        <main id="main" className="result-shell">
           <section className="result-hero">
             <div className="result-heading">
               <div className="result-overline"><span>YOUR PROJECT SCOPE</span><span>STAGE / {result.stage.toUpperCase()}</span></div>
@@ -514,7 +451,7 @@ export default function App() {
           </nav>
 
           <section className="signal-profile" aria-labelledby="profile-title">
-            <div className="profile-heading"><p className="section-kicker">Directional signal profile</p><h2 id="profile-title">Where the idea feels clear—and where it is still early.</h2><p>These levels reflect the detail and evidence in your four answers. They are prompts for discussion, not objective scores.</p></div>
+            <div className="profile-heading"><p className="section-kicker">Directional signal profile</p><h2 id="profile-title">Where the idea feels clear—and where it is still early.</h2><p>These levels reflect the detail and evidence in your four answers. They are prompts for discussion, not objective scores. The analysis reads English-language phrasing.</p></div>
             <div className="profile-grid">{result.profile.map((item, index) => <article key={item.label}><div className="profile-top"><span>0{index + 1}</span><strong className={`level-${item.level.toLowerCase()}`}>{item.level}</strong></div><h3>{item.label}</h3><p>{item.note}</p><div className={`profile-meter meter-${item.level.toLowerCase()}`} aria-label={`${item.label}: ${item.level}`}><i/><i/><i/></div></article>)}</div>
           </section>
 
@@ -547,6 +484,17 @@ export default function App() {
       )}
 
       <AssistantGuide Icon={Icon} step={current} answer={form[current.key]} onUseSuggestion={updateAnswer} view={view} />
+
+      {confirmRequest && (
+        <ConfirmDialog
+          Icon={Icon}
+          title="Use the example project?"
+          message={confirmRequest.message}
+          confirmLabel="Use example"
+          cancelLabel="Keep my draft"
+          onSettle={decision => confirmRequest.settle(decision)}
+        />
+      )}
 
       {feedback && <div className={`toast ${feedback.type}`} role={feedback.type === 'error' ? 'alert' : 'status'}><span>{feedback.type === 'success' ? <Icon name="check" /> : <Icon name="info" />}</span><p>{feedback.message}</p><button onClick={() => setFeedback(null)} aria-label="Dismiss notification"><Icon name="close" size={16} /></button></div>}
 

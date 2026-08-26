@@ -27,7 +27,7 @@ const GUIDE = {
   },
 }
 
-function assistantReply(query, step, answer, view) {
+export function assistantReply(query, step, answer, view) {
   const normalized = query.toLowerCase().trim()
   const guide = GUIDE[step.key]
 

@@ -1,6 +1,7 @@
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import { mkdir } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 
 const previewServer = await preview({
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },
@@ -8,8 +9,12 @@ const previewServer = await preview({
 })
 const baseUrl = 'http://127.0.0.1:4173'
 
+// Local runs use system Chrome; elsewhere (e.g. CI) fall back to Playwright's
+// own chromium by omitting executablePath.
+const WINDOWS_CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+const chromePath = process.env.CHROME_PATH || (existsSync(WINDOWS_CHROME) ? WINDOWS_CHROME : undefined)
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  ...(chromePath ? { executablePath: chromePath } : {}),
   headless: true,
 })
 

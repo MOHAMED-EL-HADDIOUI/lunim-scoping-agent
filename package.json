@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "screenshots": "npm run build && node scripts/capture-screenshots.mjs",
-    "verify:ux": "npm run build && node scripts/verify-ux.mjs"
+    "verify:ux": "npm run build && node scripts/verify-ux.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",
@@ -17,6 +18,7 @@
     "vite": "latest"
   },
   "devDependencies": {
-    "playwright-core": "^1.62.1"
+    "playwright-core": "^1.62.1",
+    "vitest": "^4.1.11"
   }
 }

@@ -1,10 +1,5 @@
 <div align="center">
-<img width="72" alt="Lunim Scope logo" src="https://github.com/user-attachments/assets/6c6f2de3-2e53-4996-89fd-404e42dd5fdf" /><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#171816"/>
-  <circle cx="30" cy="32" r="20" fill="none" stroke="#f4f2ec" stroke-width="3"/>
-  <circle cx="24" cy="32" r="13" fill="#f4f2ec"/>
-  <circle cx="45" cy="18" r="6" fill="#dafa55"/>
-</svg>
+<img width="72" alt="Lunim Scope logo" src="https://github.com/user-attachments/assets/6c6f2de3-2e53-4996-89fd-404e42dd5fdf" />
 
 
 # Lunim Scope
@@ -156,25 +151,36 @@ Deploy `dist/` to Netlify, Vercel or any static host — config for both is incl
 
 ## Quality checks
 
-The repo ships a Playwright-driven UX regression suite (`scripts/verify-ux.mjs`) that validates step gating, draft persistence across reloads, clipboard and download behaviour, responsive layouts from 375px to 1440px, and accessibility affordances — plus a screenshot generator for the five reviewed captures above.
+`npm test` runs the Vitest unit suite (`src/engine.test.js`) over the pure analysis core — validation gates, stage classification, profile levels, brief rendering and the assistant's reply routing.
+
+The Playwright-driven UX regression suite (`scripts/verify-ux.mjs`) validates step gating, hash routing and back-button traversal, draft persistence across reloads, clipboard and download behaviour, responsive layouts from 375px to 1440px, and accessibility affordances — plus a screenshot generator for the five reviewed captures above.
 
 ```bash
+npm test
 npm run verify:ux
 npm run screenshots
 ```
 
-Both drive system Chrome headless via `playwright-core`. On Windows the default path is used automatically; elsewhere set `CHROME_PATH` to your Chrome executable.
+The Playwright scripts prefer system Chrome headless via `playwright-core`: they use `CHROME_PATH` when set, fall back to the default Windows install path, and otherwise download Playwright's own chromium (what CI does). Every push runs unit tests → build → UX checks in GitHub Actions.
 
 ## Project structure
 
 ```text
 src/
-  App.jsx
-  AssistantGuide.jsx
-  styles.css
+  engine.js            # Pure analysis core (validation, buildScope, briefText)
+  engine.test.js       # Vitest unit suite
+  App.jsx              # Views, wizard, hash routing
+  AssistantGuide.jsx   # Local "Scope Guide" assistant dialog
+  ConfirmDialog.jsx    # In-app confirmation dialog
+  ErrorBoundary.jsx    # Render-crash recovery shell
+  telemetry.js         # track() event seam
+  main.jsx             # React entry, wraps App in ErrorBoundary
+  styles.css           # Design tokens + all styling ([data-theme] light/dark)
 scripts/
-  verify-ux.mjs
+  verify-ux.mjs        # Playwright UX regression suite
   capture-screenshots.mjs
+.github/workflows/
+  ci.yml               # unit tests → build → UX checks on every push
 ```
 
 ## Product principles

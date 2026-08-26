@@ -1,4 +1,5 @@
 import { chromium } from 'playwright-core'
+import { existsSync } from 'node:fs'
 import { preview } from 'vite'
 
 const previewServer = await preview({
@@ -6,8 +7,12 @@ const previewServer = await preview({
   logLevel: 'silent',
 })
 const BASE_URL = 'http://127.0.0.1:4174'
+// Local runs use system Chrome; elsewhere (e.g. CI) fall back to Playwright's
+// own chromium by omitting executablePath.
+const WINDOWS_CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+const chromePath = process.env.CHROME_PATH || (existsSync(WINDOWS_CHROME) ? WINDOWS_CHROME : undefined)
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  ...(chromePath ? { executablePath: chromePath } : {}),
   headless: true,
 })
 
@@ -38,13 +43,14 @@ try {
 
   const draftIdea = 'A focused documentary about overlooked urban wildlife communities.'
   await mobile.locator('textarea').fill(draftIdea)
+  assert(mobile.url().endsWith('#/step/1'), 'Form step did not get a shareable URL')
+  // Hash routing restores the wizard directly on reload — no home detour needed.
   await mobile.reload({ waitUntil: 'networkidle' })
-  await mobile.getByRole('button', { name: 'Continue scope' }).click()
-  await mobile.getByRole('button', { name: /Idea/ }).click()
   assert(await mobile.locator('textarea').inputValue() === draftIdea, 'Session draft did not survive reload')
   await mobile.getByRole('button', { name: 'Return to the Lunim Scope home page' }).click()
-  mobile.once('dialog', dialog => dialog.dismiss())
   await mobile.getByRole('button', { name: 'Explore with an example' }).click()
+  await mobile.getByRole('heading', { name: 'Use the example project?' }).waitFor()
+  await mobile.getByRole('button', { name: 'Keep my draft' }).click()
   await mobile.getByRole('button', { name: 'Continue scope' }).click()
   await mobile.getByRole('button', { name: /Idea/ }).click()
   assert(await mobile.locator('textarea').inputValue() === draftIdea, 'Dismissing example replacement did not preserve the draft')
@@ -54,9 +60,12 @@ try {
   const flow = await flowContext.newPage()
   await flow.goto(BASE_URL, { waitUntil: 'networkidle' })
   await flow.getByRole('button', { name: 'Explore with an example' }).click()
+  await flow.getByRole('heading', { name: 'What are you hoping to bring into the world?' }).waitFor()
+  assert(flow.url().endsWith('#/step/1'), 'Wizard did not deep-link to the first step')
   for (let step = 0; step < 3; step += 1) {
     await flow.getByRole('button', { name: 'Save & continue' }).click()
   }
+  assert(flow.url().endsWith('#/step/4'), 'Final step did not update the URL')
   await flow.getByRole('button', { name: 'Build my scope' }).click()
   await flow.getByText('Directional signal profile').waitFor({ timeout: 10000 })
   await flow.getByText('Idea clarity').waitFor()
@@ -71,6 +80,14 @@ try {
   await flow.getByRole('button', { name: 'Download brief' }).click()
   const download = await downloadPromise
   assert(download.suggestedFilename() === 'lunim-scope-brief.txt', 'Unexpected downloaded filename')
+
+  // Browser back walks out of the result into the last wizard step; forward
+  // rebuilds the brief from the completed draft.
+  await flow.goBack()
+  await flow.getByRole('heading', { name: 'What is the biggest thing standing in the way?' }).waitFor()
+  assert(flow.url().endsWith('#/step/4'), 'Back from the result did not restore step 4')
+  await flow.goForward()
+  await flow.getByText('Directional signal profile').waitFor({ timeout: 10000 })
 
   for (const width of [375, 768, 1024, 1440]) {
     await flow.setViewportSize({ width, height: 900 })
