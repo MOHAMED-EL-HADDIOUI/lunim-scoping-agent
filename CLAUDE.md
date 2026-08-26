@@ -30,7 +30,7 @@ Two source files carry everything:
 
 Theme handling has an anti-flash inline script in `index.html` reading the same localStorage key before React mounts; App then keeps `<html data-theme>` and the meta theme-color in sync.
 
-Styling is a single `src/styles.css` using the token vocabulary of `design-system/lunim-scope/MASTER.md` (light/dark via `[data-theme]`). Per-page override specs belong in `design-system/pages/<page>.md` and take precedence over MASTER rules.
+Styling is a single `src/styles.css` built on design tokens (`:root` custom properties for color, type, spacing, motion; light/dark via `[data-theme]`).
 
 Deployment is static `dist/` to Netlify (`netlify.toml`, adds security headers) or Vercel (`vercel.json`). No environment variables.
 
@@ -46,4 +46,4 @@ The verification script asserts product decisions — violating them fails the c
 
 ## UI conventions
 
-From the `design-system/lunim-scope/MASTER.md` pre-delivery checklist: SVG icons only (use the inline `Icon` component in App.jsx — never emoji icons), visible focus states, `prefers-reduced-motion` respected (AssistantGuide gates its dialog animations on it), 150–300 ms transitions, ≥ 4.5:1 contrast, responsive at 375/768/1024/1440 px.
+SVG icons only (use the inline `Icon` component in App.jsx — never emoji icons), visible focus states, `prefers-reduced-motion` respected (AssistantGuide gates its dialog animations on it), 150–300 ms transitions, ≥ 4.5:1 contrast, responsive at 375/768/1024/1440 px.

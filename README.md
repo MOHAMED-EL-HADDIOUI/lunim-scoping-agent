@@ -109,8 +109,6 @@ src/
   App.jsx             # Views (home → form → loading → result), wizard, analysis engine
   AssistantGuide.jsx  # Local "Scope Guide" assistant dialog
   styles.css          # Design tokens + all styling ([data-theme] light/dark)
-design-system/
-  lunim-scope/        # Design system master file (palette, type, motion, checklist)
 scripts/
   verify-ux.mjs       # Playwright UX regression suite
   capture-screenshots.mjs
