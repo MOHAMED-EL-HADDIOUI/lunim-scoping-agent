@@ -2,6 +2,11 @@
 
 A one-day AI + UX case study prototype for Lunim Studio. Lunim Scope turns a rough media concept into a clear, decision-ready project brief in minutes.
 
+- **Live demo:** https://lunim-scoping-agent.vercel.app
+- **Source:** https://github.com/MOHAMED-EL-HADDIOUI/lunim-scoping-agent
+- **Case study:** [`CASE_STUDY.md`](./CASE_STUDY.md)
+- **Process notes:** [`PROCESS_NOTES.md`](./PROCESS_NOTES.md)
+
 ## The idea
 
 Creative IP originators often have a compelling concept but not the structure needed to decide what to do next. This prototype captures four high-signal inputs and produces:
@@ -29,6 +34,22 @@ npm run preview
 ```
 
 Deploy the generated `dist/` directory to Netlify, Vercel, or any static host. No environment variables are required.
+
+## Submission screenshots
+
+Five reviewed screenshots are included in [`screenshots/`](./screenshots):
+
+1. Landing-page value proposition
+2. Guided scoping question
+3. Generated readiness overview
+4. Visible AI assumptions
+5. Responsive mobile experience
+
+On Windows with Chrome installed in its standard location, regenerate them with:
+
+```bash
+npm run screenshots
+```
 
 ## Product decisions
 
