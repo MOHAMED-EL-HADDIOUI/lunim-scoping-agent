@@ -15,9 +15,14 @@ A one-day AI + UX case-study prototype for [Lunim Studio](https://lunim.io/). Fo
 
 <br/>
 
-<img src="https://raw.githubusercontent.com/MOHAMED-EL-HADDIOUI/lunim-scoping-agent/main/screenshots/01-landing-page.png" alt="Lunim Scope landing page — a warm editorial hero with the prompt to scope an idea" width="820" />
+<img
+width="820"
+alt="Lunim Scope landing page — a warm editorial hero with the prompt to scope an idea"
+src="https://github.com/user-attachments/assets/17fbc05b-de6a-4e44-9a9c-274104beccc9"
+/>
 
- 
+<br/><br/>
+
 [`Case study`](./CASE_STUDY.md) · [`Process notes`](./PROCESS_NOTES.md) · [`UI/UX audit`](./UI_UX_AUDIT.md) · [`Source`](https://github.com/MOHAMED-EL-HADDIOUI/lunim-scoping-agent)
 
 </div>
@@ -60,12 +65,65 @@ Along the way, **Scope Guide** — a built-in assistant — explains what each q
 
 ## Highlights
 
-|                                                                                                                                                                                      |                                                                                                                                                                                      |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| <img src="https://raw.githubusercontent.com/MOHAMED-EL-HADDIOUI/lunim-scoping-agent/main/screenshots/02-guided-question.png" alt="Guided scoping question screen" width="400" />     | <img src="https://raw.githubusercontent.com/MOHAMED-EL-HADDIOUI/lunim-scoping-agent/main/screenshots/03-result-overview.png" alt="Generated readiness overview" width="400" />       |
-| *Four prompts replace blank-page anxiety with visible progress.*                                                                                                                     | *Directional signal profile — prompts for discussion, never scores.*                                                                                                                 |
-| <img src="https://raw.githubusercontent.com/MOHAMED-EL-HADDIOUI/lunim-scoping-agent/main/screenshots/04-visible-assumptions.png" alt="Visible AI assumptions section" width="400" /> | <img src="https://raw.githubusercontent.com/MOHAMED-EL-HADDIOUI/lunim-scoping-agent/main/screenshots/05-mobile-guided-question.png" alt="Mobile guided question view" width="400" /> |
-| *AI inference is labelled as such — evidence and assumption never blur.*                                                                                                             | *Responsive at every breakpoint, with light and dark themes.*                                                                                                                        |
+<table>
+<tr>
+<td width="50%" align="center">
+
+<img
+width="400"
+alt="Guided scoping question"
+src="https://github.com/user-attachments/assets/9b7d8f48-e7d0-4636-97ff-2a806c82e9f1"
+/>
+
+<br/>
+
+<em>Four prompts replace blank-page anxiety with visible progress.</em>
+
+</td>
+<td width="50%" align="center">
+
+<img
+width="400"
+alt="Generated readiness overview"
+src="https://github.com/user-attachments/assets/72271d23-c567-42b2-a8b2-cb9eaab8f730"
+/>
+
+<br/>
+
+<em>Directional signal profile — prompts for discussion, never scores.</em>
+
+</td>
+</tr>
+
+<tr>
+<td width="50%" align="center">
+
+<img
+width="400"
+alt="Visible AI assumptions section"
+src="https://github.com/user-attachments/assets/36af55a8-c22a-4dd0-b951-7682d9b99d74"
+/>
+
+<br/>
+
+<em>AI inference is labelled as such — evidence and assumption never blur.</em>
+
+</td>
+<td width="50%" align="center">
+
+<img
+width="400"
+alt="Mobile guided question view"
+src="https://github.com/user-attachments/assets/f7533c98-f96a-4372-abd1-e2e45f5d27d0"
+/>
+
+<br/>
+
+<em>Responsive at every breakpoint, with light and dark themes.</em>
+
+</td>
+</tr>
+</table>
 
 * **Four prompts, not a chatbot** — progress stays visible; blank-page anxiety stays out.
 * **A guide, not a gimmick** — context-aware help on every step, honest about being local.
